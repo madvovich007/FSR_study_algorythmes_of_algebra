@@ -6,13 +6,8 @@
 #include "Errors.hpp"
 #include <iostream>
 
-void Presenter::draw_text(const char* st, float x, float y, int size, sf::Color c, bool b) {
-    const char * end = st;
-    while (*end != '\0') {
-        end++;
-    }
-    const sf::Font& f = font;
-    sf::Text t(font, sf::String::fromUtf8(st, end), size);
+void Presenter::draw_text(const char* st, float x, float y, int size, sf::Color c) {
+    sf::Text t(font, st, size);
     t.setFillColor(c);
     t.setPosition({x, y});
     window.draw(t);
@@ -77,7 +72,8 @@ void Presenter::draw_panel(Game & game) {
         else {
             draw_text("Draw", 40.f, 360.f, 36, black);
         }
-        draw_text("Esc — exit", 40.f, 440.f, 28, sf::Color(120, 120, 120));
+        draw_text("Esc - exit", 40.f, 440.f, 28, sf::Color(120, 120, 120));
+        draw_text("Enter - restart", 40.f, 440.f, 28, sf::Color(120, 120, 120));
     }
 }
 
@@ -256,10 +252,11 @@ Settings Presenter::choose_strategy() {
     return settings;
 }
 
-void Presenter::play(Game& game) {
+bool Presenter::play(Game& game) {
     Board_draw board(game.get_field(), sf::FloatRect({0.f, 0.f}, {width * 1.f, height * 1.f}));
     sf::Clock clock;
     int runnung_flag = 1;
+    bool restart = false;
     while (runnung_flag) {
         while (const std::optional<sf::Event> e = window.pollEvent()) {
             if (e->is<sf::Event::Closed>()) {
@@ -267,6 +264,10 @@ void Presenter::play(Game& game) {
             }
             if (const sf::Event::KeyPressed* key = e->getIf<sf::Event::KeyPressed>()) {
                 if (key->code == sf::Keyboard::Key::Escape) {
+                    runnung_flag = 0;
+                }
+                if (key->code == sf::Keyboard::Key::Enter && game.is_over()) {
+                    restart = true;
                     runnung_flag = 0;
                 }
             }
@@ -298,5 +299,5 @@ void Presenter::play(Game& game) {
         draw_panel(game);
         window.display();
     }
-    window.close();
+   return restart;
 }

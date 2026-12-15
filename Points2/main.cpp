@@ -8,9 +8,14 @@ int main() {
     Game* game = nullptr;
     try {
         Presenter presenter;
-        Settings s = presenter.choose_strategy();
-        game = s.create_game(s.get_size(), s.get_size());
-        presenter.play(*game);
+        bool restart = true;
+        while (restart) {
+            Settings s = presenter.choose_strategy();
+            game = s.create_game(s.get_size(), s.get_size());
+            restart = presenter.play(*game);
+            delete game;
+            game = nullptr;
+        }
     }
     catch (const quit_err&) {
         code_err = 0;
