@@ -65,7 +65,7 @@ private:
 public:
     Heap(){
         capacity = 1;
-        heap = new Pair<key, value>[1000000];
+        heap = new Pair<key, value>[10];
         size = 0;
     }
     ~Heap(){
@@ -193,4 +193,3 @@ int main(void) {
     }
     return 0;
 }
-
