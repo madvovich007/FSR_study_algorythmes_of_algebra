@@ -1,7 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <iostream>
-#include <cmath>
 #include <cstdlib>
 #include <ctime>
 
@@ -281,6 +280,9 @@ public:
 
     int get_id() const {
         return id;
+    }
+    const char* get_name() const {
+        return name;
     }
 };
 
@@ -856,7 +858,6 @@ private:
     sf::Sound click_sound;
 
     void draw_text(const char* st, float x, float y, int size, sf::Color c) {
-        const sf::Font& f = font;
         sf::Text t(font, st, size);
         t.setFillColor(c);
         t.setPosition({x, y});

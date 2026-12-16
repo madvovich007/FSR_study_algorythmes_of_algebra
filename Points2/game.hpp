@@ -20,5 +20,5 @@ public:
     Player* get_curr() const;
     int points(int id);
     Move last_move() const;
-    Field& get_field();
+    const Field& get_field();
 };

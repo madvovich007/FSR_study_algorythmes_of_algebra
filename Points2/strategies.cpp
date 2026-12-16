@@ -75,7 +75,7 @@ int agressive::attack(Field& f, int x, int y, int pl){
         }
     }
     if (enemy > 0) {
-        res = enemy * 3 + mine;
+        res = enemy * 10 + mine;
     }
     return res;
 }
@@ -119,8 +119,8 @@ bool future_vision::near_points(Field& f, int x, int y) const {
             int nx = x + dx;
             int ny = y + dy;
             if (nx >= 0 && nx < f.get_w() && ny >= 0 && ny < f.get_h()) {
-                int o = f.get_own(nx, ny);
-                if (o >= 1 && o <= 4) {
+                int code = f.get_own(nx, ny);
+                if (code >= 1 && code <= 4) {
                     near = true;
                 }
             }

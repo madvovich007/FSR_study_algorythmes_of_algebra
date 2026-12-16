@@ -1,11 +1,7 @@
 #include "button.hpp"
 
 Button::Button(const sf::Font& font, float x, float y, float w, float h, const char* text): rect({w, h}), label(font, "", 30) {
-    const char* end = text;
-    while (*end != '\0') {
-        end++;
-    }
-    label.setString(sf::String::fromUtf8(text, end));
+    label.setString(text);
     label.setFillColor(sf::Color(0, 0, 0));
     rect.setPosition({x, y});
     rect.setFillColor(sf::Color(255, 255, 255));
@@ -21,8 +17,8 @@ void Button::set_y(float y1) {
     label.setPosition({pos.x + size.x / 2.f, y1 + size.y / 2.f});
 }
 
-bool Button::contains(sf::Vector2f p) const {
-    return rect.getGlobalBounds().contains(p);
+bool Button::contains(sf::Vector2f position) const {
+    return rect.getGlobalBounds().contains(position);
 }
 
 void Button::draw(sf::RenderWindow& window){

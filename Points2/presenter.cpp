@@ -73,23 +73,23 @@ void Presenter::draw_panel(Game & game) {
             draw_text("Draw", 40.f, 360.f, 36, black);
         }
         draw_text("Esc - exit", 40.f, 440.f, 28, sf::Color(120, 120, 120));
-        draw_text("Enter - restart", 40.f, 440.f, 28, sf::Color(120, 120, 120));
+        draw_text("Enter - restart", 40.f, 480.f, 28, sf::Color(120, 120, 120));
     }
 }
 
 Presenter::Presenter(): window(sf::VideoMode({width, height}), "Points"), click_sound(click) {
     window.setFramerateLimit(120);
     if (!font.openFromFile("C:/Windows/Fonts/cour.ttf")){
-        throw Errors("не удалось загрузить шрифт");
+        throw Errors("Can't download font");
     }
     if (!click.loadFromFile("assets/click.wav")) {
-        throw Errors("не удалось загрузить assets/click.wav");
+        throw Errors("Can't download click_sound");
     }
     click_sound.setBuffer(click);
     click_sound.setVolume(100.f);
 
     if (!music.openFromFile("assets/soundtrack1.ogg")) {
-        throw Errors("не удалось загрузить assets/music.ogg");
+        throw Errors("Can't download music");
     }
     music.setLooping(true);
     music.setVolume(10.f);

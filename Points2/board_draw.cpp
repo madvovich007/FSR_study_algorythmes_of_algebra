@@ -1,21 +1,21 @@
 #include "board_draw.hpp"
 
-bool Board_draw::is_side(int o, int pl) {
+bool Board_draw::is_side(int code, int pl) {
     bool res = false;
     if (pl == 1) {
-        res = (o == 1 || o == 4 || o == 5);
+        res = (code == 1 || code == 4 || code == 5);
     } else {
-        res = (o == 2 || o == 3 || o == 6);
+        res = (code == 2 || code == 3 || code == 6);
     }
     return res;
 }
 
-bool Board_draw::is_inside_area(int o, int pl) {
+bool Board_draw::is_inside_area(int code, int pl) {
     bool res = false;
     if (pl == 1) {
-        res = (o == 4 || o == 5);
+        res = (code == 4 || code == 5);
     } else {
-        res = (o == 3 || o == 6);
+        res = (code == 3 || code == 6);
     }
     return res;
 }
@@ -59,10 +59,10 @@ void Board_draw::draw(sf::RenderWindow& window, const Field& f) const {
                 int in = 0;
                 int missing = -1;
                 for (int k = 0; k < 4; k++) {
-                    const int o = f.get_own(cx[k], cy[k]);
-                    if (is_side(o, pl)) {
+                    const int code = f.get_own(cx[k], cy[k]);
+                    if (is_side(code, pl)) {
                         counter++;
-                        if (is_inside_area(o, pl)) {
+                        if (is_inside_area(code, pl)) {
                             in = 1;
                         }
                     }
@@ -104,17 +104,17 @@ void Board_draw::draw(sf::RenderWindow& window, const Field& f) const {
     dot.setOrigin({rad, rad});
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
-            const int o = f.get_own(x, y);
-            if (o >= 1 && o <= 4) {
+            const int code = f.get_own(x, y);
+            if (code >= 1 && code <= 4) {
                 sf::Color c = red;
-                if (o == 2) {
+                if (code == 2) {
                     c = blue;
                 }
-                if (o == 3) {
+                if (code == 3) {
                     c = red;
                     c.a = 40;
                 }
-                if (o == 4){
+                if (code == 4){
                     c = blue;
                     c.a = 40;
                 }

@@ -9,8 +9,8 @@ private:
     int w;
     int h;
 
-    static bool is_side(int o, int pl);
-    static bool is_inside_area(int o, int pl);
+    static bool is_side(int code, int pl);
+    static bool is_inside_area(int code, int pl);
 public:
     Board_draw(const Field& f, sf::FloatRect area);
     sf::Vector2f node_to_pixel(int x, int y) const;

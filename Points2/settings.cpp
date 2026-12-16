@@ -76,16 +76,16 @@ Game* Settings::create_game(int w, int h) {
     Player * pl1 = nullptr;
     Player * pl2 = nullptr;
     if (red_is_comp()) {
-        pl1 = new Computer("Компьютер 1", 1, make_strategy(str1));
+        pl1 = new Computer("Computer 1", 1, make_strategy(str1));
     }
     else {
-        pl1 = new Human("Игрок 1", 1);
+        pl1 = new Human("Player 1", 1);
     }
     if (blue_is_comp()) {
-        pl2 = new Computer("Компьютер 2", 2, make_strategy(str2));
+        pl2 = new Computer("Computer 2", 2, make_strategy(str2));
     }
     else {
-        pl2 = new Human("Игрок 2", 2);
+        pl2 = new Human("Player 2", 2);
     }
     return new Game(w, h, pl1, pl2);
 }

@@ -64,6 +64,6 @@ Move Game::last_move() const {
     return last;
 }
 
-Field& Game::get_field(){
+const Field& Game::get_field(){
     return field;
 }
