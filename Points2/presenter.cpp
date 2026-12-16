@@ -254,7 +254,6 @@ Settings Presenter::choose_strategy() {
 
 bool Presenter::play(Game& game) {
     Board_draw board(game.get_field(), sf::FloatRect({0.f, 0.f}, {width * 1.f, height * 1.f}));
-    sf::Clock clock;
     int runnung_flag = 1;
     bool restart = false;
     while (runnung_flag) {
@@ -285,14 +284,13 @@ bool Presenter::play(Game& game) {
                 }
             }
         }
-        if (!game.is_over() && game.get_curr()->is_comp() && clock.getElapsedTime().asSeconds() > 0.3f) {
+        if (!game.is_over() && game.get_curr()->is_comp()) {
             try {
                 game.computer_move();
             }
             catch (const Errors& err) {
                 std::cout << err.get_msg() << '\n';
             }
-            clock.restart();
         }
         window.clear(sf::Color(240, 240, 240));
         board.draw(window, game.get_field());
