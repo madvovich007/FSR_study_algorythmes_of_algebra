@@ -606,6 +606,11 @@ private:
     int str1;
     int str2;
     int size;
+public:
+    Settings(): mode(Mode::human_comp), str1(0), str2(1), size(10) {}
+    int get_size() const {
+        return size;
+    }
 
     static Strategy* make_strategy(int s) {
         Strategy* res = nullptr;
@@ -623,11 +628,7 @@ private:
         }
         return res;
     }
-public:
-    Settings(): mode(Mode::human_comp), str1(0), str2(1), size(10) {}
-    int get_size() const {
-        return size;
-    }
+
     void set_size(int n) {
         if (n < 5 || n > 40) {
             throw size_err(n);
@@ -718,6 +719,15 @@ private:
     float step_of_grid;
     int w;
     int h;
+public:
+    Board_draw(const Field& f, sf::FloatRect area): origin(0.f, 0.f), step_of_grid(1.f), w(f.get_w()), h(f.get_h()) {
+        step_of_grid = area.size.x / w;
+        if (area.size.y / h < step_of_grid) {
+            step_of_grid = area.size.y / h;
+        }
+        origin = sf::Vector2f(area.position.x + (area.size.x - step_of_grid * w) / 2.f + step_of_grid / 2.f,area.position.y + (area.size.y - step_of_grid * h) / 2.f + step_of_grid / 2.f);
+    }
+
     //codes: 0 - empty, 1 - red, 2 - blue, 3 - red under blue, 4 - blue under red, 5 - empty under red, 6 - empty under blue
     static bool is_side(int code, int pl) {
         bool res = false;
@@ -740,14 +750,7 @@ private:
         }
         return res;
     }
-public:
-    Board_draw(const Field& f, sf::FloatRect area): origin(0.f, 0.f), step_of_grid(1.f), w(f.get_w()), h(f.get_h()) {
-        step_of_grid = area.size.x / w;
-        if (area.size.y / h < step_of_grid) {
-            step_of_grid = area.size.y / h;
-        }
-        origin = sf::Vector2f(area.position.x + (area.size.x - step_of_grid * w) / 2.f + step_of_grid / 2.f,area.position.y + (area.size.y - step_of_grid * h) / 2.f + step_of_grid / 2.f);
-    }
+
     sf::Vector2f node_to_pixel  (int x, int y) const{
         return sf::Vector2f(origin.x + x * step_of_grid, origin.y + y * step_of_grid);
     }
@@ -761,14 +764,14 @@ public:
         const sf::Color blue(0, 20, 230);
         //рисуем закрашенные области
 
-        sf::ConvexShape piece;
+        sf::ConvexShape polygon;
         for (int pl = 1; pl <= 2; pl++) {
             sf::Color c = red;
             if (pl == 2) {
                 c = blue;
             }
             c.a = 50;
-            piece.setFillColor(c);
+            polygon.setFillColor(c);
             for (int y = 0; y < h - 1; y++) {
                 for (int x = 0; x < w - 1; x++) {
                     const int cx[4] = {x, x + 1, x + 1, x};
@@ -789,15 +792,15 @@ public:
                         }
                     }
                     if (in == 1 && counter >= 3) {
-                        piece.setPointCount(counter);
-                        int n = 0;
+                        polygon.setPointCount(counter);
+                        int i = 0;
                         for (int k = 0; k < 4; k++) {
                             if (k != missing) {
-                                piece.setPoint(n, node_to_pixel(cx[k], cy[k]));
-                                n++;
+                                polygon.setPoint(i, node_to_pixel(cx[k], cy[k]));
+                                i++;
                             }
                         }
-                        window.draw(piece);
+                        window.draw(polygon);
                     }
                 }
             }
@@ -857,6 +860,27 @@ private:
     sf::SoundBuffer click;
     sf::Sound click_sound;
 
+public:
+    Presenter(): window(sf::VideoMode({width, height}), "Points"), click_sound(click) {
+        window.setFramerateLimit(120);
+        if (!font.openFromFile("C:/Windows/Fonts/cour.ttf")){
+            throw Errors("Cant download font");
+        }
+        if (!click.loadFromFile("assets/click.wav")) {
+            throw Errors("Cant download sound");
+        }
+        click_sound.setBuffer(click);
+        click_sound.setVolume(100.f);
+
+        if (!music.openFromFile("assets/soundtrack1.ogg")) {
+            throw Errors("Cant download music");
+        }
+        music.setLooping(true);
+        music.setVolume(100.f);
+        music.play();
+    };
+
+
     void draw_text(const char* st, float x, float y, int size, sf::Color c) {
         sf::Text t(font, st, size);
         t.setFillColor(c);
@@ -887,6 +911,48 @@ private:
             i++;
         }
         s1[i] = '\0';
+    }
+
+
+    void test_errors() {
+        try {
+            Settings s;
+            s.set_str1(67);
+        }
+        catch (const Errors& err) {
+            report(err);
+        }
+        try {
+            Field f(4, 67);
+        }
+        catch (const Errors& err) {
+            report(err);
+        }
+        try {
+            Game game(5, 5, new Human("Player 1", 1), new Human("Player 2", 2));
+            game.computer_move();
+        }
+        catch (const Errors& err) {
+            report(err);
+        }
+        try {
+            Game game(5, 5, new Computer("Computer 1", 1, new Random()), new Human("Player 2", 2));
+            game.make_move(0, 0);
+        }
+        catch (const Errors& err) {
+            report(err);
+        }
+
+        try {
+            Game game(5, 5, new Computer("Computer 1", 1, new Random()), new Computer("Computer 2", 2, new Random()));
+            while (!game.is_over()) {
+                game.computer_move();
+            }
+            game.computer_move();
+        }
+        catch (const Errors& err) {
+            report(err);
+        }
     }
 
     void draw_panel(Game & game) {
@@ -927,28 +993,14 @@ private:
             draw_text("Esc - close", 40.f, 480.f, 28, sf::Color(120, 120, 120));
         }
     }
-public:
-    Presenter(): window(sf::VideoMode({width, height}), "Points"), click_sound(click) {
-        window.setFramerateLimit(120);
-        if (!font.openFromFile("C:/Windows/Fonts/cour.ttf")){
-            throw Errors("Cant download font");
-        }
-        if (!click.loadFromFile("assets/click.wav")) {
-            throw Errors("Cant download sound");
-        }
-        click_sound.setBuffer(click);
-        click_sound.setVolume(100.f);
-
-        if (!music.openFromFile("assets/soundtrack1.ogg")) {
-            throw Errors("Cant download music");
-        }
-        music.setLooping(true);
-        music.setVolume(100.f);
-        music.play();
-    };
 
    static void report(const Errors& e) {
-        std::cout << e.get_msg() << "\n";
+       std::cout << e.get_msg();
+       const move_err* move_er = dynamic_cast<const move_err *>(&e);
+       if (move_er) {
+           std::cout <<" " << move_er->get_x() << ", " << move_er->get_y();
+       }
+       std::cout << std::endl;
     }
 
     Settings choose_strategy() {
@@ -983,6 +1035,10 @@ public:
                 if (const sf::Event::KeyPressed* key = e->getIf<sf::Event::KeyPressed>()) {
                     if (key->code == sf::Keyboard::Key::Escape) {
                         throw quit_err();
+                    }
+
+                    if (key->code == sf::Keyboard::Key::E) {
+                        test_errors();
                     }
                 }
                 if (const sf::Event::MouseButtonPressed* click = e->getIf<sf::Event::MouseButtonPressed>()) {
@@ -1023,6 +1079,7 @@ public:
                             }
                             catch (const size_err& err) {
                                 size_msg = err.get_msg();
+                                report(err);
                             }
                         }
                         if (hit == 1) {
@@ -1117,7 +1174,7 @@ public:
                     if (key->code == sf::Keyboard::Key::Escape) {
                         runnung_flag = 0;
                     }
-                    if (key->code == sf::Keyboard::Key::Enter && game.is_over()) {
+                    if (key->code == sf::Keyboard::Key::Enter) {
                         restart = true;
                         runnung_flag = 0;
                     }
@@ -1131,7 +1188,7 @@ public:
                             click_sound.play();
                         }
                         catch (const Errors& err) {
-                            std::cout << err.get_msg() << std::endl;
+                            report(err);
                         }
                     }
                 }
@@ -1141,7 +1198,7 @@ public:
                     game.computer_move();
                 }
                 catch (const Errors& err) {
-                    std::cout << err.get_msg() << '\n';
+                    report(err);
                 }
             }
             window.clear(sf::Color(240, 240, 240));
@@ -1168,7 +1225,8 @@ int main() {
             game = nullptr;
         }
     }
-    catch (const quit_err&) {
+    catch (const quit_err& err) {
+        Presenter::report(err);
         code_err = 0;
     }
     catch (const Errors& err) {

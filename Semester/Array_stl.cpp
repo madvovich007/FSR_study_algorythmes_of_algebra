@@ -6,12 +6,17 @@ template <class T, std::size_t N>
 class Array {
 public:
     T elements[N];
-    class Iterator : public std::iterator<std::random_access_iterator_tag, T> {
+    class Iterator {
     private:
         T* p;
         Iterator(T* ptr): p(ptr){};
         friend class Array;
     public:
+        using iterator_category = std::random_access_iterator_tag;
+        using value_type = T;
+        using difference_type = std::ptrdiff_t;
+        using pointer = T*;
+        using reference = T&;
         Iterator():p(nullptr){};
         T& operator*() const {
             return *p;
@@ -125,7 +130,7 @@ int main(void) {
 
     std::cout << "find(7): " << std::find(arr.begin(), arr.end(), 7) - arr.begin();
     std::cout << '\n';
-    std::cout << "count_if: " << std::count_if(arr.begin(), arr.end(), kr3);
+    std::cout << "countif: " << std::count_if(arr.begin(), arr.end(), kr3);
     std::cout << '\n';
 
     arr.insert(arr.begin() + 2, 100);
