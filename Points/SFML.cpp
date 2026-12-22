@@ -611,7 +611,6 @@ public:
     int get_size() const {
         return size;
     }
-
     static Strategy* make_strategy(int s) {
         Strategy* res = nullptr;
         if (s == 0) {
@@ -729,7 +728,7 @@ public:
     }
 
     //codes: 0 - empty, 1 - red, 2 - blue, 3 - red under blue, 4 - blue under red, 5 - empty under red, 6 - empty under blue
-    static bool is_side(int code, int pl) {
+    static bool is_border(int code, int pl) {
         bool res = false;
         if (pl == 1) {
             res = (code == 1 || code == 4 || code == 5);
@@ -781,7 +780,7 @@ public:
                     int missing = -1;
                     for (int k = 0; k < 4; k++) {
                         const int code = f.get_own(cx[k], cy[k]);
-                        if (is_side(code, pl)) {
+                        if (is_border(code, pl)) {
                             counter++;
                             if (is_inside_area(code, pl)) {
                                 in = 1;
@@ -862,7 +861,7 @@ private:
 
 public:
     Presenter(): window(sf::VideoMode({width, height}), "Points"), click_sound(click) {
-        window.setFramerateLimit(120);
+        window.setFramerateLimit(200);
         if (!font.openFromFile("C:/Windows/Fonts/cour.ttf")){
             throw Errors("Cant download font");
         }
@@ -871,7 +870,6 @@ public:
         }
         click_sound.setBuffer(click);
         click_sound.setVolume(100.f);
-
         if (!music.openFromFile("assets/soundtrack1.ogg")) {
             throw Errors("Cant download music");
         }
@@ -879,7 +877,6 @@ public:
         music.setVolume(100.f);
         music.play();
     };
-
 
     void draw_text(const char* st, float x, float y, int size, sf::Color c) {
         sf::Text t(font, st, size);
@@ -1203,6 +1200,7 @@ public:
             }
             window.clear(sf::Color(240, 240, 240));
             board.draw(window, game.get_field());
+            draw_text("Enter - restart", 40.f, 440.f, 28, sf::Color(120, 120, 120));
             draw_panel(game);
             window.display();
         }
